@@ -7,7 +7,7 @@ check compliance with the standard.
 
 ```ini
 StylesPath = .vale/styles
-Packages = https://github.com/vklimovs/PlainTechnical/releases/download/v1.0.0/PlainTechnical.zip
+Packages = https://github.com/vklimovs/PlainTechnical/releases/download/v1.1.0/PlainTechnical.zip
 Grammars = yaml
 
 [**/*.{yaml,yml}]
