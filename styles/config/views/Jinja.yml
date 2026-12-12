@@ -1,6 +1,10 @@
 # Reads a Jinja comment and a Python docstring, and skips a string of many
 # lines that opens after code. Reads a comment in the syntax of most rendered
-# files as Hash does, on its own line or after code.
+# files as Hash does, on its own line or after code. Reads a `//`, `/* */` or
+# `<!-- -->` comment that opens its line, for a template of PHP, C,
+# JavaScript, HTML or XML. Skips such a comment that opens on markup. Skips a
+# line of a `//` or `/* */` comment when that line holds code, by the tests of
+# the Views of C.
 engine: textfsm
 template: |
   Value List Comment (.*)
@@ -14,6 +18,21 @@ template: |
     ^\s*[^\s"](?:[^"]|"[^"]|""[^"])*"""(?:[^"]|"[^"]|""[^"])*"{0,2}$ -> Literal
     ^\s*#\s*(?:-\*-.*-\*-|(?:vim?|ex):\s*(?:set\s|\w+=)|shellcheck\s+(?:disable|enable|source|shell)=|yamllint\s+(?:disable|enable)|ruff:\s*noqa|type:\s*ignore|noqa\b(?::|\s*$)|pylint:\s*(?:disable|enable)|mypy:\s*(?:ignore|disable|enable|allow|strict)|pyright:\s*(?:ignore|basic|strict)|(?:syntax|escape|check)=|hadolint\s+(?:ignore|global|shell)=|nosec\b|nolint\b(?::|\s*$)|fmt:\s*(?:off|on|skip)|isort:\s*(?:skip|off|on)|eslint-(?:disable|enable)|prettier-ignore|editorconfig-checker-(?:disable|enable)) -> Next
     ^.*ansible_managed -> Next
+    ^\s*/\*+(?:[\w#-]| {4,}\S)(?!.*\*/) -> Slash
+    ^\s*/\*+\s(?!\s*[)|])(?!.*\*/).*[;{}]\s*$ -> Slash
+    ^\s*(?://+|/\*+) {4,}\S -> Next
+    ^\s*(?://+|/\*+)[^\s*/!<] -> Next
+    ^\s*(?:<!--|//+|/\*+)\s*< -> Next
+    ^\s*(?://+|/\*+).*[;{}]\s*(?:\*+/)?\s*$ -> Next
+    ^\s*<!--\s*${Comment}\s*-{2}>\s*$ -> Next
+    ^\s*<!--.*-{2}> -> Next
+    ^\s*<!--\s*$ -> Open
+    ^\s*<!--\s*${Comment} -> Markup
+    ^\s*//+ ${Comment}
+    ^\s*/\*+\s*${Comment}\s*\*+/\s*$ -> Next
+    ^\s*/\*.*\*/ -> Next
+    ^\s*/\*+\s*$ -> Slash
+    ^\s*/\*+ ${Comment} -> Slash
     ^\s*[#;][^\s#] -> Next
     ^\s*(?:#+|;) {4,}\S -> Next
     ^\s*; ${Comment}
@@ -27,6 +46,28 @@ template: |
     ^\s*${Comment}"""\s*$ -> Start
     ^.*""" -> Start
     ^\s*${Comment}
+
+  Open
+    ^\s*$ -> Next
+    ^\s*<.*-{2}> -> Start
+    ^\s*< -> Off
+    ^\s*${Comment}\s*-{2}> -> Start
+    ^\s*${Comment} -> Markup
+
+  Markup
+    ^\s*${Comment}\s*-{2}> -> Start
+    ^\s*${Comment}
+
+  Off
+    ^.*-{2}> -> Start
+
+  Slash
+    ^\s*\*(?: {4,}\S|[^\s*/]).*\*+/ -> Start
+    ^.*[;{}]\s*\*+/ -> Start
+    ^\s*\*?\s*${Comment}\s*\*+/ -> Start
+    ^\s*\*(?: {4,}\S|[^\s*/]) -> Next
+    ^.*[;{}]\s*$ -> Next
+    ^\s*\*?\s*${Comment}
 
   Literal
     ^.*""" -> Start

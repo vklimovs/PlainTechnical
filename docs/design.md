@@ -132,13 +132,30 @@ read as prose by itself.
   Makefiles and configuration files. It reads the line comments of PowerShell. A
   `#` and a space, or a `;` at the start of a line, open a comment, also after
   code. Hash skips a modeline and the directive of a common linter. It also
-  reads a git hook in `.githooks` by its name, and `.ansible-lint`.
+  reads a git hook in `.githooks` by its name, and `.ansible-lint`. It reads
+  `.shellcheckrc`, where ShellCheck takes a comment after a directive.
 - WholeLine reads a comment that fills its line. In a systemd unit, an INI
   file and a Dockerfile, a `#` after a value is part of the value. A drop-in
   of a unit ends in `.conf`, so Hash reads it.
 - Jinja reads the comments and the docstrings of a template, a docstring with
   a section such as `Args:` included. Like Hash, it reads a `#` after a value
-  as a comment. A template of a unit is no exception.
+  as a comment. A template of a unit is no exception. Jinja also reads a
+  `//`, `/* */` or `<!-- -->` comment that opens its line. A template of PHP,
+  C, JavaScript, HTML or XML renders those. Jinja skips such a comment when it
+  opens on markup, because that is markup turned off.
+- Patch reads the header of a patch and the comments that open its added lines.
+  The header is the text before the first diff. It is the subject and body of a
+  mail, a DEP-3 `Description:`, plain text or `#` comments. In a mail, Patch
+  skips the fields and their folded lines, and it reads the subject. The block
+  of fields ends at a blank line or at the first line that is not a field.
+  Patch skips the fields of DEP-3 and a trailer in a form that Commit skips. It
+  reads the notes between `---` and the diffstat like the rest of the header,
+  and skips the diffstat. On an added line it reads a `#`, `//`, `/* */` or
+  `<!-- -->` comment that opens the line. Such a comment can run over several
+  lines. Patch does not read a comment after code on an added line. A context
+  or removed line quotes the code of upstream. Patch skips it, and the code
+  that a patch adds. A later mail of a series starts a new header, also when it
+  opens on its fields.
 - Python, TypeScript, JavaScript, C, C++, Go, Rust and TOML read the comments
   of their language. Python also reads a docstring that has no section such as
   `Args:`. A NumPy section such as `Parameters` over a line of hyphens counts
@@ -165,6 +182,11 @@ comment, and drops the whole comment when either looks like code. A line in the
 middle reads as prose, also after ` *` and a tab, as in the style of the kernel.
 Put such code after ` *` and four spaces.
 
+Jinja and Patch apply these tests to each line of a `//` or `/* */` comment,
+the middle and closing lines of a block included. They skip each line of code
+alone. They also skip a line that opens and closes a block comment and goes on
+with code, and a comment that opens on markup.
+
 In a run of line comments, the View drops each line of code. Then a Markdown
 fence around that line breaks, and the rest of the fence reads as prose.
 
@@ -174,10 +196,10 @@ does not read it.
 Comments at the end of consecutive lines of code join into one paragraph.
 Without a full stop, a column of such labels reads as one long sentence.
 
-A patch, a license, CSV and TSV data and a compressed archive take no style.
-Vale reads a file whole as prose when its extension is missing or unknown, as
-for a script in `bin/`. A project maps it, and turns off the rules that the
-package turns off for code:
+A license, CSV and TSV data and a compressed archive take no style. Vale reads
+a file whole as prose when its extension is missing or unknown, as for a script
+in `bin/`. A project maps it, and turns off the rules that the package turns
+off for code:
 
 ```ini
 [**/bin/*]
@@ -208,9 +230,9 @@ When a configuration maps a View to any format, Vale reads a YAML file only
 through a View of its own. Vale then reads each comment of the file itself, as
 raw text. So it does not skip a quotation or a line of code in a YAML comment.
 
-When two sections give one file a View, Vale picks one of them in no fixed
-order. A section of the package and a section of a project race the same way.
-So the package maps the YAML of an Ansible role alone, by its path.
+When two sections give one file a View, Vale takes the last of them. The
+sections of a project come after those of the package. The package maps the
+YAML of an Ansible role alone, by its path, since that YAML has a known form.
 AnsibleTasks reads the names and the messages in the tasks and the handlers of
 a role, and ArgumentSpecs reads the descriptions of its options. Both read the
 text as Markdown.
@@ -223,8 +245,8 @@ then reads each comment once:
 View = Comments
 ```
 
-A project with roles names its other YAML paths instead, so that no file
-matches two sections:
+A project with roles names its other YAML paths instead, so that its section
+does not take the tasks of a role:
 
 ```ini
 [{**/{group_vars,host_vars,playbooks}/**/*.{yaml,yml},**/roles/*/{defaults,vars}/**/*.{yaml,yml}}]
@@ -251,8 +273,19 @@ paragraph.
 
 ## Notes on Vale
 
-The tests run on Vale 3.26.0. Older releases are untested.
+The tests run on Vale 3.31.0. Older releases are untested.
 
+- Vale reads code through tree-sitter grammars, which `vale sync` fetches from
+  the release of Vale. It fetches each grammar that `Grammars` names. Without
+  the key, it fetches one for each extension that a section of the project
+  names. A section of a package that the same sync installs counts only at the
+  next sync. Without a grammar, Vale warns, drops the View of the code and
+  reads a comment by its delimiters. A comment that holds code then reads as
+  prose. `tests/grammars/.vale.ini` names the grammars that the Views use.
+- When two sections give one file a View, Vale takes the last of them. The
+  sections of a project come after those of the package. A project section
+  with the same header as one of the package joins it. The View of the
+  package then stays.
 - Vale loads a rule or a View from a `.yml` file only. It skips a `.yaml`
   file and does not warn.
 - `vale test` finds a View or a script through the StylesPath of the loaded
@@ -290,6 +323,8 @@ The tests run on Vale 3.26.0. Older releases are untested.
   alternation, and the code span matches first.
 - A TextFSM pattern in a View ends on a bare `$`. Vale does not read the
   TextFSM escape `$$` as an anchor.
+- A TextFSM pattern in a View ends at the first `->`. So a pattern spells the
+  end of an HTML comment as `-{2}>`.
 - The dasel selectors use version 3. The form `search(...).map(field)` works,
   and the version 2 form `search(...).field` fails when Vale loads the View.
 - A View that reads the comments of a YAML file, such as Hash, reads each

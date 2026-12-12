@@ -1,0 +1,3 @@
+# The grammars that vale sync fetches for the tests.
+tests/grammars/*
+!tests/grammars/.vale.ini
