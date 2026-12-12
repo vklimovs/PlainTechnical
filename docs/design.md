@@ -208,9 +208,9 @@ When a configuration maps a View to any format, Vale reads a YAML file only
 through a View of its own. Vale then reads each comment of the file itself, as
 raw text. So it does not skip a quotation or a line of code in a YAML comment.
 
-When two sections give one file a View, Vale picks one of them in no fixed
-order. A section of the package and a section of a project race the same way.
-So the package maps the YAML of an Ansible role alone, by its path.
+When two sections give one file a View, Vale takes the last of them. The
+sections of a project come after those of the package. The package maps the
+YAML of an Ansible role alone, by its path, since that YAML has a known form.
 AnsibleTasks reads the names and the messages in the tasks and the handlers of
 a role, and ArgumentSpecs reads the descriptions of its options. Both read the
 text as Markdown.
@@ -223,8 +223,8 @@ then reads each comment once:
 View = Comments
 ```
 
-A project with roles names its other YAML paths instead, so that no file
-matches two sections:
+A project with roles names its other YAML paths instead, so that its section
+does not take the tasks of a role:
 
 ```ini
 [{**/{group_vars,host_vars,playbooks}/**/*.{yaml,yml},**/roles/*/{defaults,vars}/**/*.{yaml,yml}}]
@@ -251,8 +251,19 @@ paragraph.
 
 ## Notes on Vale
 
-The tests run on Vale 3.26.0. Older releases are untested.
+The tests run on Vale 3.31.0. Older releases are untested.
 
+- Vale reads code through tree-sitter grammars, which `vale sync` fetches from
+  the release of Vale. It fetches each grammar that `Grammars` names. Without
+  the key, it fetches one for each extension that a section of the project
+  names. A section of a package that the same sync installs counts only at the
+  next sync. Without a grammar, Vale warns, drops the View of the code and
+  reads a comment by its delimiters. A comment that holds code then reads as
+  prose. `tests/grammars/.vale.ini` names the grammars that the Views use.
+- When two sections give one file a View, Vale takes the last of them. The
+  sections of a project come after those of the package. A project section
+  with the same header as one of the package joins it. The View of the
+  package then stays.
 - Vale loads a rule or a View from a `.yml` file only. It skips a `.yaml`
   file and does not warn.
 - `vale test` finds a View or a script through the StylesPath of the loaded

@@ -8,18 +8,23 @@ check compliance with the standard.
 ```ini
 StylesPath = .vale/styles
 Packages = https://github.com/vklimovs/PlainTechnical/releases/download/v1.0.0/PlainTechnical.zip
+Grammars = yaml
 
 [**/*.{yaml,yml}]
 View = Comments
 ```
 
-Run `vale sync`, then `vale <files>`. The package maps the YAML of an Ansible
-role alone, and a project maps the rest, as above. A project with roles names
-those paths, as docs/design.md shows. For a commit, a hook runs
+Run `vale sync`, then `vale <files>`. Vale reads the comments of code through
+grammars that `vale sync` fetches. `Grammars` names the languages of the
+project, and the first sync then fetches them. The package maps the YAML of an
+Ansible role alone, and a project maps the rest, as above. A project with roles
+names those paths, as docs/design.md shows. For a commit, a hook runs
 `vale --minAlertLevel=warning --output=line --path=COMMIT_EDITMSG < "$1"` and
-fails on any output. The tests run on Vale 3.26.0, from the root of the repo:
+fails on any output. The tests run on Vale 3.31.0, from the root of the repo:
 
 ```sh
+vale --no-global --config=tests/grammars/.vale.ini sync
+export VALE_GRAMMARS_PATH=tests/grammars/config/grammars
 vale --no-global test --coverage styles tests/*.test.yml
 vale --no-global --config=tests/views/.vale.ini test tests/views
 vale --no-global --config=tests/errors/.vale.ini test tests/errors
