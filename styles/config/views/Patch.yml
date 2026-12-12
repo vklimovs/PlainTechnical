@@ -1,0 +1,93 @@
+# Reads the header of a patch and the comments that open its added lines. The
+# header comes before the first diff: a mail with its subject, a DEP-3
+# description, plain text or `#` comments. The View skips the header fields of
+# a mail with their folded lines, and the fields of DEP-3. It skips a trailer
+# and the lines of a diffstat. It reads the notes between `---` and the
+# diffstat like the rest of the header. A later mail of a series can open on
+# its fields after a diff.
+#
+# A context or removed line quotes the code of upstream. The View skips it, and
+# the code that a patch adds. It skips a line of a comment when that line holds
+# code, by the tests of the Views of C.
+engine: textfsm
+template: |
+  Value List Comment (.*)
+
+  Start
+    ^(?:diff --git |diff -|Index: |--- \S) -> Diff
+    ^---\s*$ -> Next
+    ^ (?:\S.*\|\s+(?:\d+|Bin)|\d+ files? changed|(?:create|delete) mode \d+ |(?:rename|copy) .*\(\d+%\)\s*$|mode change ) -> Next
+    ^From [0-9a-f]{40} -> Mail
+    ^(?:From|Date|To|Cc|Message-I[Dd]|In-Reply-To|References|Return-Path|Received|Delivered-To|Reply-To|Sender|MIME-Version|Content-[\w-]+|DKIM-Signature|ARC-[\w-]+|Authentication-Results|List-[\w-]+|X-[\w-]+):(?:\s|$) -> Mail
+    ^Subject:\s*(?:\[[^\]]*\]\s*)?${Comment}
+    ^Description:\s*${Comment}
+    ^(?:Subject|Description|Author|Origin|Bug(?:-[\w-]+)?|Forwarded|Applied-Upstream|Last-Update|Upstream-Status):\s -> Next
+    ^(?i:[a-z]+(?:-[a-z]+)*-by): .*<[^>]+>\s*$ -> Next
+    ^(?:Fixes|Closes|Resolves|Refs|See-also): (?:#\d+|[0-9a-f]{7,40}\b|[\w.-]+/[\w.-]+#\d+|https?://\S+).*$ -> Next
+    ^(?:Link|Change-Id): \S+\s*$ -> Next
+    ^#+ ${Comment}
+    ^${Comment}
+
+  Mail
+    ^(?:diff --git |diff -|Index: |--- \S) -> Diff
+    ^(?:Subject|Description):\s*(?:\[[^\]]*\]\s*)?${Comment} -> Folded
+    ^[\w-]+:(?:\s|$) -> Next
+    ^\s+\S -> Next
+    ^${Comment} -> Start
+
+  Folded
+    ^\s+${Comment}
+    ^(?:diff --git |diff -|Index: |--- \S) -> Diff
+    ^[\w-]+:(?:\s|$) -> Mail
+    ^${Comment} -> Start
+
+  Diff
+    ^From [0-9a-f]{40} -> Mail
+    ^(?:From|Date|To|Cc|Message-I[Dd]|In-Reply-To|References|Return-Path|Received|Delivered-To|Reply-To|Sender|MIME-Version|Content-[\w-]+|DKIM-Signature|ARC-[\w-]+|Authentication-Results|List-[\w-]+|X-[\w-]+):(?:\s|$) -> Mail
+    ^\+\s*/\*+(?:[\w#-]| {4,}\S)(?!.*\*/) -> Block
+    ^\+\s*/\*+\s(?!\s*[)|])(?!.*\*/).*[;{}]\s*$ -> Block
+    ^\+\s*(?:#+|//+|/\*+|\*) {4,}\S -> Next
+    ^\+\s*(?://+|/\*+|\*)[^\s*/!<] -> Next
+    ^\+\s*(?:<!--|//+|/\*+)\s*< -> Next
+    ^\+\s*(?://+|/\*+|\*).*[;{}]\s*(?:\*+/)?\s*$ -> Next
+    ^\+\s*/\*.*\*/\s*\S -> Next
+    ^\+\s*<!--.*-{2}>\s*\S -> Next
+    ^\+\s*#+ ${Comment}
+    ^\+\s*//+ ${Comment}
+    ^\+\s*/\*+\s*${Comment}\s*\*+/\s*$
+    ^\+\s*/\*+\s*$ -> Block
+    ^\+\s*/\*+ ${Comment} -> Block
+    ^\+\s*\* ${Comment}
+    ^\+\s*<!--\s*${Comment}\s*-{2}>\s*$
+    ^\+\s*<!--\s*$ -> Open
+    ^\+\s*<!--\s*${Comment} -> Markup
+
+  Block
+    ^\+\s*\*(?: {4,}\S|[^\s*/]).*\*+/ -> Diff
+    ^\+.*[;{}]\s*\*+/ -> Diff
+    ^\+\s*\*?\s*${Comment}\s*\*+/ -> Diff
+    ^\+\s*\*(?: {4,}\S|[^\s*/]) -> Next
+    ^\+.*[;{}]\s*$ -> Next
+    ^\+\s*\*?\s*${Comment}
+    ^ -> Diff
+
+  Open
+    ^\+\s*$ -> Next
+    ^\+\s*<.*-{2}> -> Diff
+    ^\+\s*< -> Off
+    ^\+\s*${Comment}\s*-{2}> -> Diff
+    ^\+\s*${Comment} -> Markup
+    ^ -> Diff
+
+  Markup
+    ^\+\s*${Comment}\s*-{2}> -> Diff
+    ^\+\s*${Comment}
+    ^ -> Diff
+
+  Off
+    ^\+.*-{2}> -> Diff
+    ^(?:[^+]|$) -> Diff
+scopes:
+  - name: comment
+    expr: Comment
+    type: md

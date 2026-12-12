@@ -139,6 +139,19 @@ read as prose by itself.
 - Jinja reads the comments and the docstrings of a template, a docstring with
   a section such as `Args:` included. Like Hash, it reads a `#` after a value
   as a comment. A template of a unit is no exception.
+- Patch reads the header of a patch and the comments that open its added lines.
+  The header is the text before the first diff. It is the subject and body of a
+  mail, a DEP-3 `Description:`, plain text or `#` comments. In a mail, Patch
+  skips the fields and their folded lines, and it reads the subject. The block
+  of fields ends at a blank line or at the first line that is not a field.
+  Patch skips the fields of DEP-3 and a trailer in a form that Commit skips. It
+  reads the notes between `---` and the diffstat like the rest of the header,
+  and skips the diffstat. On an added line it reads a `#`, `//`, `/* */` or
+  `<!-- -->` comment that opens the line. Such a comment can run over several
+  lines. Patch does not read a comment after code on an added line. A context
+  or removed line quotes the code of upstream. Patch skips it, and the code
+  that a patch adds. A later mail of a series starts a new header, also when it
+  opens on its fields.
 - Python, TypeScript, JavaScript, C, C++, Go, Rust and TOML read the comments
   of their language. Python also reads a docstring that has no section such as
   `Args:`. A NumPy section such as `Parameters` over a line of hyphens counts
@@ -165,6 +178,11 @@ comment, and drops the whole comment when either looks like code. A line in the
 middle reads as prose, also after ` *` and a tab, as in the style of the kernel.
 Put such code after ` *` and four spaces.
 
+Patch applies these tests to each line of a `//` or `/* */` comment,
+the middle and closing lines of a block included. It skips each line of code
+alone. It also skips a line that opens and closes a block comment and goes on
+with code, and a comment that opens on markup.
+
 In a run of line comments, the View drops each line of code. Then a Markdown
 fence around that line breaks, and the rest of the fence reads as prose.
 
@@ -174,10 +192,10 @@ does not read it.
 Comments at the end of consecutive lines of code join into one paragraph.
 Without a full stop, a column of such labels reads as one long sentence.
 
-A patch, a license, CSV and TSV data and a compressed archive take no style.
-Vale reads a file whole as prose when its extension is missing or unknown, as
-for a script in `bin/`. A project maps it, and turns off the rules that the
-package turns off for code:
+A license, CSV and TSV data and a compressed archive take no style. Vale reads
+a file whole as prose when its extension is missing or unknown, as for a script
+in `bin/`. A project maps it, and turns off the rules that the package turns
+off for code:
 
 ```ini
 [**/bin/*]
@@ -301,6 +319,8 @@ The tests run on Vale 3.31.0. Older releases are untested.
   alternation, and the code span matches first.
 - A TextFSM pattern in a View ends on a bare `$`. Vale does not read the
   TextFSM escape `$$` as an anchor.
+- A TextFSM pattern in a View ends at the first `->`. So a pattern spells the
+  end of an HTML comment as `-{2}>`.
 - The dasel selectors use version 3. The form `search(...).map(field)` works,
   and the version 2 form `search(...).field` fails when Vale loads the View.
 - A View that reads the comments of a YAML file, such as Hash, reads each
