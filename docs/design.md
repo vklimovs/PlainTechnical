@@ -138,7 +138,10 @@ read as prose by itself.
   of a unit ends in `.conf`, so Hash reads it.
 - Jinja reads the comments and the docstrings of a template, a docstring with
   a section such as `Args:` included. Like Hash, it reads a `#` after a value
-  as a comment. A template of a unit is no exception.
+  as a comment. A template of a unit is no exception. Jinja also reads a
+  `//`, `/* */` or `<!-- -->` comment that opens its line. A template of PHP,
+  C, JavaScript, HTML or XML renders those. Jinja skips such a comment when it
+  opens on markup, because that is markup turned off.
 - Patch reads the header of a patch and the comments that open its added lines.
   The header is the text before the first diff. It is the subject and body of a
   mail, a DEP-3 `Description:`, plain text or `#` comments. In a mail, Patch
@@ -178,9 +181,9 @@ comment, and drops the whole comment when either looks like code. A line in the
 middle reads as prose, also after ` *` and a tab, as in the style of the kernel.
 Put such code after ` *` and four spaces.
 
-Patch applies these tests to each line of a `//` or `/* */` comment,
-the middle and closing lines of a block included. It skips each line of code
-alone. It also skips a line that opens and closes a block comment and goes on
+Jinja and Patch apply these tests to each line of a `//` or `/* */` comment,
+the middle and closing lines of a block included. They skip each line of code
+alone. They also skip a line that opens and closes a block comment and goes on
 with code, and a comment that opens on markup.
 
 In a run of line comments, the View drops each line of code. Then a Markdown

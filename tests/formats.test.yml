@@ -2662,3 +2662,155 @@
   want: |
     4:1:PlainTechnical.SentenceLength:Long sentence: 33 words. Write a description in 25 words or fewer and an instruction in 20 or fewer.
   format: patch
+- name: reads the line and block comments of a template of PHP
+  input: |
+    <?php
+    // You should go.
+    /*
+     * It might fail.
+     */
+    /* It could stop. */
+    $u = 'ldaps://should';
+  want: |
+    2:8:PlainTechnical.ModalVerb:Modal verb: 'should'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+    4:7:PlainTechnical.ModalVerb:Modal verb: 'might'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+    6:7:PlainTechnical.ModalVerb:Modal verb: 'could'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+  format: j2
+- name: reads an HTML comment in a template and skips commented-out markup
+  input: |
+    <!-- You should go. -->
+    <!--
+      It might fail.
+    -->
+    <!-- <p>You could stop.</p> -->
+    <p>{{ x }}</p>
+  want: |
+    1:10:PlainTechnical.ModalVerb:Modal verb: 'should'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+    3:6:PlainTechnical.ModalVerb:Modal verb: 'might'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+  format: j2
+- name: skips a comment in a template that holds code or opens on markup
+  input: |
+    //    x = should;
+    //    x = should
+    /*    y = might */
+    /*x = might;*/
+    /*disabled might*/
+    // if (x) { return; }
+    /* margin: 0; padding: 0; */
+    // <p>You should go.</p>
+    /* <div>It might fail.</div> */
+    <!--
+    <p>You could stop.</p>
+    -->
+  want: ''
+  format: j2
+- name: skips a line that opens and closes a comment in a template and goes on with code
+  input: |
+    /* @var string $dsn */ $dsn = 'x';
+    die('Could not connect; the server might be down');
+    /* 2 */ x = could
+    y = might
+    <!-- Navigation --><nav class="top">
+    <p>It should go.</p>
+  want: ''
+  format: j2
+- name: reads a block comment with text on its first line in a template
+  input: |
+    /* It could stop
+     *    y = should;
+     * here. */
+    x = should
+  want: |
+    1:7:PlainTechnical.ModalVerb:Modal verb: 'could'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+  format: j2
+- name: ends an HTML comment in a template at its close
+  input: |
+    <!--
+      It might fail.
+    -->
+    You should go.
+    <!-- It could stop. -->
+    You should stay.
+    <!--
+      You should go
+      and it might stop.
+    -->
+    <!-- It might
+      stop here. -->
+    You could stay.
+    <!--
+    <p>You could stay.</p> -->
+    <!-- It might stop. -->
+    <!--
+      It could stop. -->
+    You should stay.
+    <!--
+    <p>x</p>
+    -->
+    <!-- It should stop. -->
+  want: |
+    2:6:PlainTechnical.ModalVerb:Modal verb: 'might'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+    5:9:PlainTechnical.ModalVerb:Modal verb: 'could'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+    8:7:PlainTechnical.ModalVerb:Modal verb: 'should'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+    9:10:PlainTechnical.ModalVerb:Modal verb: 'might'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+    11:9:PlainTechnical.ModalVerb:Modal verb: 'might'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+    16:9:PlainTechnical.ModalVerb:Modal verb: 'might'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+    18:6:PlainTechnical.ModalVerb:Modal verb: 'could'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+    23:9:PlainTechnical.ModalVerb:Modal verb: 'should'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+  format: j2
+- name: skips a line comment after code in a template
+  input: |
+    $u = 1; // It should stay.
+  want: ''
+  format: j2
+- name: reads an HTML comment in a template that holds markup after its text
+  input: |
+    <!-- Set the <b>port</b> that could change. -->
+  want: |
+    1:31:PlainTechnical.ModalVerb:Modal verb: 'could'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+  format: j2
+- name: skips each line of code in a block comment of a template
+  input: |
+    /* It could
+     * retry(); wait();
+     *z = should
+     *    size = should */
+    int y = might;
+    /*
+     * You should go.
+     * retry(); wait(); */
+    int z = might;
+  want: |
+    1:7:PlainTechnical.ModalVerb:Modal verb: 'could'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+    7:8:PlainTechnical.ModalVerb:Modal verb: 'should'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+  format: j2
+- name: skips markup turned off after a blank line in a template
+  input: |
+    <!--
+
+    <p>You should go.</p>
+    -->
+  want: ''
+  format: j2
+- name: reads a block comment of a template that opens on a line of code
+  input: |
+    /* Old call: retry();
+     * The retry could loop.
+     */
+    /*retry()
+     * It might stop. */
+  want: |
+    2:14:PlainTechnical.ModalVerb:Modal verb: 'could'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+    5:7:PlainTechnical.ModalVerb:Modal verb: 'might'. Write 'must' for a requirement and 'can' for a possibility, or state the fact.
+  format: j2
+- name: skips a shell glob that opens a case arm in a template
+  input: |
+    case "$1" in
+      /*) dir=$1 ;;
+      /*.bak) rm -f $1 ;;
+      /* ) dir=x ;;
+    esac
+    mkdir -p $dir/should/might
+    logger -t cron 'the run could still hold the lock'
+  want: ''
+  format: j2
