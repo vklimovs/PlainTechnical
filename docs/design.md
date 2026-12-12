@@ -132,7 +132,8 @@ read as prose by itself.
   Makefiles and configuration files. It reads the line comments of PowerShell. A
   `#` and a space, or a `;` at the start of a line, open a comment, also after
   code. Hash skips a modeline and the directive of a common linter. It also
-  reads a git hook in `.githooks` by its name, and `.ansible-lint`.
+  reads a git hook in `.githooks` by its name, and `.ansible-lint`. It reads
+  `.shellcheckrc`, where ShellCheck takes a comment after a directive.
 - WholeLine reads a comment that fills its line. In a systemd unit, an INI
   file and a Dockerfile, a `#` after a value is part of the value. A drop-in
   of a unit ends in `.conf`, so Hash reads it.
