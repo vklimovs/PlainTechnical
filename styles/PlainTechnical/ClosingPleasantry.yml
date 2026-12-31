@@ -5,7 +5,10 @@
 # more information', since a document points to its support that way. Drops 'I
 # am happy to', 'I would be happy to' and 'Let me know if', which state an
 # offer or a request. Matches 'If anything is unclear' and the like before
-# 'feel free' or 'let me know' alone.
+# 'feel free' or 'let me know' alone. Matches 'feel free to' before a word such
+# as 'ask' alone. FillerPhrase holds the rest, since 'Feel free to add a test'
+# gives permission. Matches 'happy to help' and the like at the start of
+# a clause or after 'I am', since a community can be happy to answer questions.
 extends: existence
 message: 'Closing pleasantry: ''%s''. Delete it and end on the last fact.'
 level: error
@@ -38,13 +41,7 @@ tokens:
 - 'If you would like more details(?=, (?:feel free|let me know|do not hesitate|just ask|please ask)\b)'
 - 'If you would like me to elaborate'
 - If you want me to expand
-- Happy to help
-- Happy to answer
-- Happy to clarify
-- Happy to elaborate
-- Happy to explain
-- Happy to assist
-- Happy to walk you through
+- '(?:(?<=\A|[.!?,]\s)|(?<=\bI(?: am| would be|[''’]m|[''’]d be) ))Happy to (?:help|answer|clarify|elaborate|explain|assist|walk you through)'
 - 'I am here to help'
 - 'I am here if you need'
 - 'I am here if you have'
@@ -59,7 +56,7 @@ tokens:
 - Happy building
 - Happy exploring
 - Enjoy the journey
-- Feel free to
+- 'Feel free to (?:ask|reach out|let me know|get in touch)'
 - 'Do not hesitate to'
 - 'If you have any (?:other |further )?questions(?=, (?:feel free|let me know|do not hesitate|just ask|please ask)\b)'
 tests:
@@ -73,6 +70,10 @@ tests:
     Do not hesitate to ask.
   want: |
     1:1:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Do not hesitate to'. Delete it and end on the last fact.
+- name: leaves the other uses of the words alone
+  input: |
+    Feel free to add a test. The community is happy to answer questions.
+  want: ''
 - name: plain closing sentence
   input: |
     Open an issue with the failing input and the Vale version.

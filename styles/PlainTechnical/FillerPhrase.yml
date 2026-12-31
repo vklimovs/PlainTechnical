@@ -9,7 +9,9 @@
 # Drops 'tends to', as in 'the error tends to zero'. Adds the 'different' of
 # 'many different', from the HC3 corpus. Adds 'Without a doubt', and
 # 'Absolutely', 'Certainly' and 'Of course' before a comma at the start of a
-# sentence, which Sycophancy leaves to it.
+# sentence, which Sycophancy leaves to it. Holds 'feel free to' where it gives
+# permission, since 'you can' is shorter. Leaves the one that closes a chat to
+# ClosingPleasantry.
 extends: existence
 message: 'Filler: ''%s''. Delete it, or use the short form, such as ''can'' or ''many''.'
 level: warning
@@ -71,12 +73,18 @@ tokens:
 - 'for all intents and purposes'
 - 'there are a number of'
 - 'in a timely manner'
+- '(?<!\b(?:questions|clarification|unclear|more details), )feel free to(?! (?:ask|reach out|let me know|get in touch)\b)'
 tests:
 - name: flags 'a wide range of'
   input: |
     The tool reads a wide range of formats.
   want: |
     1:16:PlainTechnical.FillerPhrase:Filler: 'a wide range of'. Delete it, or use the short form, such as 'can' or 'many'.
+- name: flags 'Feel free to'
+  input: |
+    Feel free to add a test.
+  want: |
+    1:1:PlainTechnical.FillerPhrase:Filler: 'Feel free to'. Delete it, or use the short form, such as 'can' or 'many'.
 - name: flags 'Truthfully'
   input: |
     Truthfully, the build failed.

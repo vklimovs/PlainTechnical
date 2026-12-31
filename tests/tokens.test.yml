@@ -640,19 +640,19 @@
 
     Then the tool If you want me to expand the cache now.
 
-    Then the tool Happy to help the cache now.
+    Happy to help the cache now.
 
-    Then the tool Happy to answer the cache now.
+    Happy to answer the cache now.
 
-    Then the tool Happy to clarify the cache now.
+    Happy to clarify the cache now.
 
-    Then the tool Happy to elaborate the cache now.
+    Happy to elaborate the cache now.
 
-    Then the tool Happy to explain the cache now.
+    Happy to explain the cache now.
 
-    Then the tool Happy to assist the cache now.
+    Happy to assist the cache now.
 
-    Then the tool Happy to walk you through the cache now.
+    Happy to walk you through the cache now.
 
     Then the tool I am here to help the cache now.
 
@@ -682,7 +682,7 @@
 
     Then the tool Enjoy the journey the cache now.
 
-    Then the tool Feel free to the cache now.
+    Then the tool Feel free to ask the cache now.
 
     Then the tool Do not hesitate to the cache now.
 
@@ -715,13 +715,13 @@
     - "49:1:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'If you would like more details'. Delete it and end on the last fact."
     - "51:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'If you would like me to elaborate'. Delete it and end on the last fact."
     - "53:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'If you want me to expand'. Delete it and end on the last fact."
-    - "55:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy to help'. Delete it and end on the last fact."
-    - "57:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy to answer'. Delete it and end on the last fact."
-    - "59:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy to clarify'. Delete it and end on the last fact."
-    - "61:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy to elaborate'. Delete it and end on the last fact."
-    - "63:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy to explain'. Delete it and end on the last fact."
-    - "65:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy to assist'. Delete it and end on the last fact."
-    - "67:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy to walk you through'. Delete it and end on the last fact."
+    - "55:1:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy to help'. Delete it and end on the last fact."
+    - "57:1:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy to answer'. Delete it and end on the last fact."
+    - "59:1:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy to clarify'. Delete it and end on the last fact."
+    - "61:1:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy to elaborate'. Delete it and end on the last fact."
+    - "63:1:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy to explain'. Delete it and end on the last fact."
+    - "65:1:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy to assist'. Delete it and end on the last fact."
+    - "67:1:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy to walk you through'. Delete it and end on the last fact."
     - "69:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'I am here to help'. Delete it and end on the last fact."
     - "71:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'I am here if you need'. Delete it and end on the last fact."
     - "73:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'I am here if you have'. Delete it and end on the last fact."
@@ -736,7 +736,7 @@
     - "91:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy building'. Delete it and end on the last fact."
     - "93:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Happy exploring'. Delete it and end on the last fact."
     - "95:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Enjoy the journey'. Delete it and end on the last fact."
-    - "97:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Feel free to'. Delete it and end on the last fact."
+    - "97:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Feel free to ask'. Delete it and end on the last fact."
     - "99:15:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'Do not hesitate to'. Delete it and end on the last fact."
     - "101:1:PlainTechnical.ClosingPleasantry:Closing pleasantry: 'If you have any questions'. Delete it and end on the last fact."
 - name: each token of CoinageMetaphor
@@ -2667,6 +2667,8 @@
     Then the tool there are a number of the cache now.
 
     Then the tool in a timely manner the cache now.
+
+    Then the tool feel free to the cache now.
   contains:
     - "1:15:PlainTechnical.FillerPhrase:Filler: 'Without a doubt'. Delete it, or use the short form, such as 'can' or 'many'."
     - "3:17:PlainTechnical.FillerPhrase:Filler: 'Absolutely'. Delete it, or use the short form, such as 'can' or 'many'."
@@ -2724,6 +2726,7 @@
     - "107:15:PlainTechnical.FillerPhrase:Filler: 'for all intents and purposes'. Delete it, or use the short form, such as 'can' or 'many'."
     - "109:15:PlainTechnical.FillerPhrase:Filler: 'there are a number of'. Delete it, or use the short form, such as 'can' or 'many'."
     - "111:15:PlainTechnical.FillerPhrase:Filler: 'in a timely manner'. Delete it, or use the short form, such as 'can' or 'many'."
+    - "113:15:PlainTechnical.FillerPhrase:Filler: 'feel free to'. Delete it, or use the short form, such as 'can' or 'many'."
 - name: each token of FormalTransition
   input: |
     Then the tool On the other hand the cache now.
@@ -6039,13 +6042,13 @@
 
     Then the tool Aa x. Aa do not. the cache now.
 
-    Then the tool Aa ships. the cache now.
+    Aa ships. Then the tool stops the cache now.
   contains:
     - "1:1:PlainTechnical.Staccato:Staccato: 'Shippers scan. Practitioners read.'. Join the short parallel sentences with a connector."
     - "3:15:PlainTechnical.Staccato:Staccato: 'The a as. The a as.'. Join the short parallel sentences with a connector."
     - "5:1:PlainTechnical.Staccato:Staccato: 'Then the tool Aa x. Aa does not.'. Join the short parallel sentences with a connector."
     - "7:1:PlainTechnical.Staccato:Staccato: 'Then the tool Aa x. Aa do not.'. Join the short parallel sentences with a connector."
-    - "9:15:PlainTechnical.Staccato:Staccato: 'Aa ships.'. Join the short parallel sentences with a connector."
+    - "9:1:PlainTechnical.Staccato:Staccato: 'Aa ships.'. Join the short parallel sentences with a connector."
 - name: each token of StackedHedge
   input: |
     Then the tool should potentially the cache now.
