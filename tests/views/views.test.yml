@@ -283,6 +283,18 @@
     key: value
   want: ''
   format: yml
+- name: leaves the condition of a docstring alone
+  input: |
+    def read_log(path):
+        """Read the log if it exists."""
+  want: ''
+  format: py
+- name: flags a trailing condition in a document
+  input: |
+    Read the log if it exists.
+  want: |
+    1:1:PlainTechnical.TrailingCondition:Condition after the command: 'Read the log if '. Put the condition first, as in 'If the build fails, read the log'.
+  format: md
 - name: leaves a quotation around an expression of a component alone
   input: |
     export const Label = ({ v }) => <p>The label is "{v}" on the host.</p>;

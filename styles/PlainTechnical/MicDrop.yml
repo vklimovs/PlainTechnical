@@ -4,7 +4,8 @@
 # 'Redis is a cache.' and 'No retries.' state a fact. Matches the full form
 # alone, since Contraction flags a contraction. Leaves 'pays off' to
 # MoneyMetaphor. Leaves 'The bottom line is' to ConclusionMarker. Adds 'That is
-# it!', from the wikiHow part of the M4 corpus.
+# it!', from the wikiHow part of the M4 corpus. Leaves a comparison with a
+# number, and one in a condition, since both state a fact.
 extends: existence
 message: 'Mic-drop sentence: ''%s''. Join the point to the sentence it concludes.'
 level: warning
@@ -62,7 +63,7 @@ tokens:
 - '\b[A-Z][a-z]+(?: \w+){0,2} (?:stays?|remains?|becomes?|feels?|reads?|seems?|sounds?|looks?|appears?|grows?|ends? up|comes? across) [a-z-]+, never [a-z-]+\.'
 - '\b[A-Z][a-z]+(?: \w+){0,2} (?:shares?|keeps?|holds?|lives?|belongs?|sits?|points?|goes|go|gives?|takes?) (?:(?:in|on|to|at|with|for) )?[\w-]+(?: [\w-]+){0,3}, not (?:(?:in|on|to|at|with|for) )?[\w-]+(?: [\w-]+){0,3}[.:]'
 - \b[A-Z][a-z]+ over [a-z]+\.
-- '\b[A-Z][a-z]+(?: \w+){0,2} (?!(?:is|was|has|does)\b)\w+s (?:more|less|fewer|faster|slower|cheaper|cleaner|simpler|safer|tighter|better|worse|larger|smaller|bigger|higher|lower|longer|shorter) than [^.!?]+\.'
+- '(?:\A|(?<=[.!?]\s))(?!(?:After|As|Because|Before|If|Once|Since|Unless|Until|When|Where|While)\b)[A-Z][a-z]+(?: \w+){0,2} (?!(?:is|was|has|does|times)\b)\w+s (?:more|less|fewer|faster|slower|cheaper|cleaner|simpler|safer|tighter|better|worse|larger|smaller|bigger|higher|lower|longer|shorter) than [^.!?;,\d]+(?:;[^.!?]+)?\.'
 - \b[A-Z][a-z]+, not [a-z]+, not [a-z]+\.
 - \b[A-Z][a-z]+, then [a-z]+\.
 - \b[A-Z][a-z]+ first, [a-z]+ second\.
@@ -82,6 +83,12 @@ tests:
 - name: leaves a measured comparison alone
   input: |
     The pool is smaller than the disk.
+  want: ''
+- name: leaves a condition with a comparison alone
+  input: |
+    When the search finds more than one page, it reads the next one.
+
+    The probe takes longer than 5 seconds.
   want: ''
 - name: leaves a short step, a definition and a no alone
   input: |

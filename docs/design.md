@@ -187,6 +187,10 @@ the middle and closing lines of a block included. They skip each line of code
 alone. They also skip a line that opens and closes a block comment and goes on
 with code, and a comment that opens on markup.
 
+TrailingCondition is off in Python, TypeScript, JavaScript, C, C++, Go and Rust.
+A doc comment there opens on a command such as `Read the log if it exists.`, and
+the command says what the function does.
+
 In a run of line comments, the View drops each line of code. Then a Markdown
 fence around that line breaks, and the rest of the fence reads as prose.
 
