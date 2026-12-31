@@ -12,7 +12,7 @@ with a long sentence better than with a short one full of gaps.
 
 ```ini
 StylesPath = .vale/styles
-Packages = https://github.com/vklimovs/PlainTechnical/releases/download/v1.1.0/PlainTechnical.zip
+Packages = https://github.com/vklimovs/PlainTechnical/releases/download/v1.2.0/PlainTechnical.zip
 Grammars = yaml
 
 [**/*.{yaml,yml}]
