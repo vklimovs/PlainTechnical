@@ -3,7 +3,7 @@
 # crucial' to InflatedWord and OverusedWord. Drops 'marks a key', since a
 # script marks a key as used. Leaves a label before a colon to LabelAndExplain,
 # and 'stands as a testament' to ImportancePuffery. Leaves 'boasts' to
-# InflatedWord.
+# InflatedWord. Adds the last token.
 extends: existence
 message: 'Copula dodge: ''%s''. Use ''is'' or ''are''.'
 level: warning
@@ -47,12 +47,17 @@ tokens:
 - offers a unique
 - offers a wide
 - offers a diverse
+- 'represents an? (?:considerable|critical|essential|important|notable|substantial)'
 tests:
 - name: flags 'serves as an'
   input: |
     The refrain serves as an anchor for the essay.
   want: |
     1:13:PlainTechnical.CopulaDodge:Copula dodge: 'serves as an'. Use 'is' or 'are'.
+- name: leaves a literal 'represents' alone
+  input: |
+    Each row represents a disc.
+  want: ''
 - name: short pedagogical colon
   input: |
     The answer: a hook.

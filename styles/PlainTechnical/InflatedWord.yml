@@ -14,7 +14,9 @@
 # 'for instance' from FormalTransition and writes 'for example', the connector
 # of rule 4.4. Leaves 'harness' after a word such as 'the' or 'same' alone,
 # since a test harness is a noun. Leaves 'enhanced networking' and the 'CPUs
-# utilized' of perf alone.
+# utilized' of perf alone. Adds 'considerable', 'methodology', 'necessitate',
+# 'substantial' and 'wherein', since each has a shorter word. Leaves the
+# 'substantial portions' of the MIT license alone.
 extends: substitution
 message: "Inflated word: '%[2]s'. Write '%[1]s'."
 level: warning
@@ -28,6 +30,8 @@ swap:
   'bustling\w*': 'busy'
   'commendable\w*': 'good'
   'consequently\w*': 'as a result'
+  'considerable': 'large'
+  'considerably': 'much'
   '(?!(?-i:[A-Z]\w* [A-Z]))(?:(?-i:(?=[a-z]))|(?<=^|[.!?:]\s))crucial': 'important'
   'crucially': 'above all'
   'cutting-edge': 'new'
@@ -59,10 +63,12 @@ swap:
   '(?:(?<=\b(?:competitive|threat|security|technology|tech|market|regulatory|political|business|digital|software|media|cloud|vendor|data|cyber|current|changing|ever-changing) )landscape|landscape(?= of\b))': 'area'
   'leverag(?:e|es|ed|ing)\b(?! ratio\b)': 'use'
   'load-bearing': 'important'
+  'methodolog(?:y|ies)': 'method'
   'meticulous': 'careful'
   'meticulously': 'carefully'
   'moreover\w*': 'also'
   'myriad\w*': 'many'
+  'necessitat(?:e|es|ed|ing)\b': 'require'
   'notwithstanding\w*': 'but'
   'out of the box': 'by default'
   '(?<!\b(?:programming|functional|object-oriented|procedural|declarative|imperative|logic|reactive|concurrent|parallel|event-driven) )paradigms?(?! shift)': 'model'
@@ -77,6 +83,8 @@ swap:
   'spearhead(?:s|ed|ing)?': 'lead'
   'state-of-the-art': 'new'
   'streamlin(?:e|es|ed|ing)\b': 'make simpler'
+  'substantial(?! portions?\b)': 'large'
+  'substantially': 'much'
   'tackles\w*': 'corrects the fault'
   'that being said': 'but'
   'therefore\w*': 'as a result'
@@ -86,6 +94,7 @@ swap:
   '(?<!\bCPUs )utiliz(?:e|es|ed|ing)\b': 'use'
   'valuable\w*': 'useful'
   'when it comes to': 'for'
+  'wherein': 'where'
 tests:
 - name: flags an inflated word
   input: |
@@ -106,6 +115,15 @@ tests:
     The patch enhances the cache.
   want: |
     1:11:PlainTechnical.InflatedWord:Inflated word: 'enhances'. Write 'improve'.
+- name: flags necessitate
+  input: |
+    The change necessitates a restart.
+  want: |
+    1:12:PlainTechnical.InflatedWord:Inflated word: 'necessitates'. Write 'require'.
+- name: leaves the wording of the MIT license alone
+  input: |
+    Keep this notice in all copies or substantial portions of the Software.
+  want: ''
 - name: leaves the name of Wi-Fi Enhanced Open alone
   input: |
     The unit broadcasts in Wi-Fi Enhanced Open mode.

@@ -384,6 +384,7 @@
     2:12:PlainTechnical.EmptyWord:Empty word: 'really'. Delete it. The sentence keeps its meaning.
     3:12:PlainTechnical.MicDrop:Mic-drop sentence: 'It works.'. Join the point to the sentence it concludes.
     6:3:PlainTechnical.UnmeasuredClaim:Unmeasured claim: 'Comprehensive'. Give the measurable property, such as 'retries three times'.
+    6:53:PlainTechnical.InflatedWord:Inflated word: 'necessitate'. Write 'require'.
     6:65:PlainTechnical.OverusedWord:Overused word: 'sophisticated'. Use a specific, common word.
   format: sh
 - name: reads the comments of a .sh file
