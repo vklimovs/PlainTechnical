@@ -1,8 +1,10 @@
 # Source: vale-ai-tells v1.37.0 ai-tells.ContrastiveFormulas (MIT).
 # Changed: Leaves the two-sentence correction, 'X is not Y. It is Z.', to
-# CorrectionFrame. Matches the full form alone, since Contraction flags a
-# contraction. Drops 'X are Y, not Z', since 'Sizes are bytes, not blocks'
-# states two facts.
+# CorrectionFrame. Most tokens match the full form alone, since Contraction
+# flags a contraction. The last three match both, because a writer who fixes the
+# contraction can miss the frame. They also match a hyphen or two between the
+# halves. Drops 'X are Y, not Z', since 'Sizes are bytes, not blocks' states two
+# facts.
 extends: existence
 message: 'Contrastive framing: ''%s''. State the positive claim.'
 level: warning
@@ -50,7 +52,9 @@ tokens:
 - "[Tt]hat does not mean [^;,\u2014:.!?]+[;,\u2014:] it means [^.!?]+"
 - '(?:\A|(?<=[.!?]\s))[Aa]n? (?:[\w-]+ ){0,3}[\w-]+, [Nn]ot [Aa]n? [\w -]+(?=[.!?]|$)'
 - '(?:[Ii]t|[Tt]his) is not (?:(?:really|just|merely|simply|only|purely|solely|entirely) )?about [^;,—:.!?]+[;,—:] it is about [^.!?]+'
-- '\b(?:is|are|was|were|does|do) not (?:just|merely|only) [^;,.]{1,60}[;,] (?:it|they) \w+'
+- '\b(?:is|are|was|were|does|do)(?: not|n[''’]t) (?:just|merely|only|simply) [^;,.:—]{1,60}(?:[;,:—]| --?) ?(?:it|they)(?:[''’]| )\w+'
+- '(?:\A|(?<=[.!?]\s))(?:(?!\b(?i:after|although|because|but|even|if|once|since|so|that|though|unless|until|when|where|whether|which|while|who)\b)[^.!?;:,—]){1,60}? (?:is|was)(?: not|n[''’]t) (?:a|an|the|about) [^;,:—.!?]{1,80}(?:[;,:—]| --?) ?it(?: is| was|[''’]s) [^.!?]+'
+- '(?:\A|(?<=[.!?]\s))(?:(?!\b(?i:after|although|because|but|even|if|once|since|so|that|though|unless|until|when|where|whether|which|while|who)\b)[^.!?;:,—]){1,60}? (?:are|were)(?: not|n[''’]t) [^;,:—.!?]{1,80}(?:[;,:—]| --?) ?they(?: are| were|[''’]re) [^.!?]+'
 tests:
 - name: flags 'A refinement, not a rivalry'
   input: |
@@ -66,6 +70,25 @@ tests:
     It is not just a cache, it is a database.
   want: |
     1:1:PlainTechnical.ContrastiveFormula:Contrastive framing: 'It is not just a cache, it is a database'. State the positive claim.
+- name: flags the frame around a comma
+  input: |
+    This is not a bug, it is a feature of the format.
+  want: |
+    1:1:PlainTechnical.ContrastiveFormula:Contrastive framing: 'This is not a bug, it is a feature of the format'. State the positive claim.
+- name: flags the frame in a contraction
+  input: |
+    The cache isn't just fast, it's the base of the store.
+  want: |
+    1:11:PlainTechnical.ContrastiveFormula:Contrastive framing: 'isn't just fast, it's'. State the positive claim.
+- name: flags the frame around two hyphens
+  input: |
+    The cache is not just fast -- it is the base of the store.
+  want: |
+    1:11:PlainTechnical.ContrastiveFormula:Contrastive framing: 'is not just fast -- it is'. State the positive claim.
+- name: leaves a condition alone
+  input: |
+    If the path is not a directory, it is an error. When the names are not unique, they are numbered.
+  want: ''
 - name: leaves a technical contrast alone
   input: |
     A pattern that ends with a slash matches a directory, not a regular file.

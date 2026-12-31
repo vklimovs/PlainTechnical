@@ -979,6 +979,10 @@
     Then the tool It is not really about x; it is about x the cache now.
 
     Then the tool is not just x; it w+ the cache now.
+
+    The log is not a queue, it is a file.
+
+    The names aren't keys -- they're labels.
   contains:
     - "1:15:PlainTechnical.ContrastiveFormula:Contrastive framing: 'It is not merely x; it is x the cache now'. State the positive claim."
     - "3:15:PlainTechnical.ContrastiveFormula:Contrastive framing: 'It is not simply x; it is x the cache now'. State the positive claim."
@@ -1016,13 +1020,15 @@
     - "67:15:PlainTechnical.ContrastiveFormula:Contrastive framing: 'These are not just x. They are x the cache now'. State the positive claim."
     - "69:15:PlainTechnical.ContrastiveFormula:Contrastive framing: 'These are not merely x. They are x the cache now'. State the positive claim."
     - "71:15:PlainTechnical.ContrastiveFormula:Contrastive framing: 'These are not simply x. They are x the cache now'. State the positive claim."
-    - "73:15:PlainTechnical.ContrastiveFormula:Contrastive framing: 'These are not x; they are x the cache now'. State the positive claim."
-    - "75:15:PlainTechnical.ContrastiveFormula:Contrastive framing: 'Those are not x; they are x the cache now'. State the positive claim."
+    - "73:1:PlainTechnical.ContrastiveFormula:Contrastive framing: 'Then the tool These are not x; they are x the cache now'. State the positive claim."
+    - "75:1:PlainTechnical.ContrastiveFormula:Contrastive framing: 'Then the tool Those are not x; they are x the cache now'. State the positive claim."
     - "77:15:PlainTechnical.ContrastiveFormula:Contrastive framing: 'This does not mean x; it means x the cache now'. State the positive claim."
     - "79:15:PlainTechnical.ContrastiveFormula:Contrastive framing: 'That does not mean x; it means x the cache now'. State the positive claim."
     - "81:1:PlainTechnical.ContrastiveFormula:Contrastive framing: 'A refinement, not a rivalry'. State the positive claim."
     - "83:15:PlainTechnical.ContrastiveFormula:Contrastive framing: 'It is not really about x; it is about x the cache now'. State the positive claim."
     - "85:15:PlainTechnical.ContrastiveFormula:Contrastive framing: 'is not just x; it w'. State the positive claim."
+    - "87:1:PlainTechnical.ContrastiveFormula:Contrastive framing: 'The log is not a queue, it is a file'. State the positive claim."
+    - "89:1:PlainTechnical.ContrastiveFormula:Contrastive framing: 'The names aren't keys -- they're labels'. State the positive claim."
 - name: each token of CopulaDodge
   input: |
     Then the tool serves as a the cache now.

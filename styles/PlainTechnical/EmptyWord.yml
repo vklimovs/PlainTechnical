@@ -24,7 +24,7 @@ tokens:
   - 'essentially\w*'
   - 'ever-evolving(?! landscape\b)'
   - 'genuinely\w*'
-  - '(?<!not )(?<!\b(?:has|have|had) )just(?!-in-time)(?! (?:before|after|below|above|as|once|enough|now|under|over|past|behind|ahead|in time)\b)(?! \w+(?:ed|en)\b)'
+  - '(?<!not )(?<!n[''’]t )(?<!\b(?:has|have|had) )just(?!-in-time)(?! (?:before|after|below|above|as|once|enough|now|under|over|past|behind|ahead|in time)\b)(?! \w+(?:ed|en)\b)'
   - 'merely\w*'
   - 'nestled\w*'
   - '(?<!\bmost )notably'
@@ -33,7 +33,7 @@ tokens:
   - '(?<!\bnot )really(?! lands\b)'
   - 'remarkable\w*'
   - 'seamless\w*(?! (?:tube|tubes|pipe|pipes|steel)\b)'
-  - '(?<!put )(?<!put it )(?<!put it more )(?<!not )simply(?! (?:that|put|connected|typed)\b)'
+  - '(?<!put )(?<!put it )(?<!put it more )(?<!not )(?<!n[''’]t )simply(?! (?:that|put|connected|typed)\b)'
   - 'synergy\w*'
   - 'transformative\w*'
   - 'unparalleled\w*'
@@ -53,6 +53,10 @@ tests:
 - name: leaves not just to ContrastiveFormula
   input: |
     The tool runs the job, not just the build.
+  want: ''
+- name: leaves 'just' alone after a contraction
+  input: |
+    The tool isn't just a parser.
   want: ''
 - name: leaves 'quite honestly' to FillerPhrase
   input: |
