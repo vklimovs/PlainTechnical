@@ -5,6 +5,11 @@ sentences of ASD-STE100 Simplified Technical English and reports the phrases
 that machine-written prose repeats. It has no tie to ASD, and it does not
 check compliance with the standard.
 
+Vale matches patterns. It cannot tell whether a sentence makes sense, so read
+the text yourself after a clean run. When a sentence is too long, split it, and
+keep its subject and the words that connect it to the next one. A reader copes
+with a long sentence better than with a short one full of gaps.
+
 ```ini
 StylesPath = .vale/styles
 Packages = https://github.com/vklimovs/PlainTechnical/releases/download/v1.1.0/PlainTechnical.zip
